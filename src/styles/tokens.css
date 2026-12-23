@@ -1,0 +1,92 @@
+/* Gitflare — Classic Forge oklch() Design Tokens (Dark & Light) */
+:root {
+  --font-sans: "IBM Plex Sans", "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Space Grotesk", "IBM Plex Sans", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", "SFMono-Regular", ui-monospace, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+  --container-max: 1280px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: oklch(0.165 0.012 252);
+  --bg-header: oklch(0.135 0.012 252);
+  --bg-surface: oklch(0.195 0.013 252);
+  --bg-surface-2: oklch(0.225 0.014 252);
+  --bg-hover: oklch(0.245 0.015 252);
+  --border-default: oklch(0.30 0.014 252);
+  --border-muted: oklch(0.245 0.012 252);
+
+  --fg-default: oklch(0.93 0.006 250);
+  --fg-muted: oklch(0.68 0.012 250);
+  --fg-subtle: oklch(0.55 0.012 250);
+
+  --accent-primary: oklch(0.66 0.16 252);
+  --accent-primary-bg: oklch(0.66 0.16 252 / 0.14);
+  --action-green: oklch(0.56 0.15 148);
+  --action-green-hover: oklch(0.61 0.16 148);
+  --action-green-fg: oklch(0.99 0.005 148);
+
+  --signal-open: oklch(0.67 0.16 148);
+  --signal-open-bg: oklch(0.67 0.16 148 / 0.14);
+  --signal-merged: oklch(0.68 0.17 295);
+  --signal-merged-bg: oklch(0.68 0.17 295 / 0.15);
+  --signal-closed: oklch(0.66 0.18 25);
+  --signal-closed-bg: oklch(0.66 0.18 25 / 0.14);
+  --signal-pending: oklch(0.76 0.15 78);
+  --signal-pending-bg: oklch(0.76 0.15 78 / 0.15);
+  --signal-star: oklch(0.80 0.15 82);
+
+  --diff-add-bg: oklch(0.58 0.14 148 / 0.15);
+  --diff-add-gutter: oklch(0.58 0.14 148 / 0.24);
+  --diff-add-fg: oklch(0.84 0.12 148);
+  --diff-del-bg: oklch(0.60 0.17 24 / 0.16);
+  --diff-del-gutter: oklch(0.60 0.17 24 / 0.26);
+  --diff-del-fg: oklch(0.84 0.11 24);
+  --diff-hunk-bg: oklch(0.64 0.13 252 / 0.11);
+  --diff-select-bg: oklch(0.74 0.14 78 / 0.18);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: oklch(0.99 0.002 250);
+  --bg-header: oklch(0.965 0.005 250);
+  --bg-surface: oklch(0.975 0.004 250);
+  --bg-surface-2: oklch(0.945 0.007 250);
+  --bg-hover: oklch(0.935 0.008 250);
+  --border-default: oklch(0.86 0.009 250);
+  --border-muted: oklch(0.91 0.006 250);
+
+  --fg-default: oklch(0.22 0.015 252);
+  --fg-muted: oklch(0.47 0.015 252);
+  --fg-subtle: oklch(0.58 0.012 252);
+
+  --accent-primary: oklch(0.50 0.18 255);
+  --accent-primary-bg: oklch(0.50 0.18 255 / 0.10);
+  --action-green: oklch(0.52 0.15 148);
+  --action-green-hover: oklch(0.47 0.15 148);
+  --action-green-fg: oklch(0.99 0.004 148);
+
+  --signal-open: oklch(0.50 0.15 148);
+  --signal-open-bg: oklch(0.50 0.15 148 / 0.11);
+  --signal-merged: oklch(0.52 0.18 295);
+  --signal-merged-bg: oklch(0.52 0.18 295 / 0.11);
+  --signal-closed: oklch(0.54 0.19 24);
+  --signal-closed-bg: oklch(0.54 0.19 24 / 0.10);
+  --signal-pending: oklch(0.58 0.15 72);
+  --signal-pending-bg: oklch(0.72 0.15 78 / 0.18);
+  --signal-star: oklch(0.68 0.16 78);
+
+  --diff-add-bg: oklch(0.62 0.14 148 / 0.14);
+  --diff-add-gutter: oklch(0.62 0.14 148 / 0.24);
+  --diff-add-fg: oklch(0.32 0.11 148);
+  --diff-del-bg: oklch(0.62 0.18 24 / 0.12);
+  --diff-del-gutter: oklch(0.62 0.18 24 / 0.22);
+  --diff-del-fg: oklch(0.42 0.14 24);
+  --diff-hunk-bg: oklch(0.56 0.14 252 / 0.09);
+  --diff-select-bg: oklch(0.75 0.14 80 / 0.20);
+}
