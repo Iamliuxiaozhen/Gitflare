@@ -23,18 +23,18 @@
   },
   "vars": {
     // Required: GitHub username or organization name (e.g. "octocat")
-    "GITHUB_OWNER": "",
+    "GITHUB_OWNER": "zitzhen",
     // Optional: Custom site brand name displayed in header, footer, and page titles
-    "SITE_NAME": "Gitflare",
+    "SITE_NAME": "git.zitzhen.cn",
     // Optional: Public origin for CSRF & canonical URLs (defaults to request origin)
-    "APP_ORIGIN": "",
+    "APP_ORIGIN": "https://git.zitzhen.cn",
     // Optional: Public custom domain bound to the R2 UPLOADS bucket (e.g. "https://assets.example.com")
-    "R2_PUBLIC_ORIGIN": ""
+    "R2_PUBLIC_ORIGIN": "https://r2.git.zitzhen.cn"
   },
   "r2_buckets": [
     {
       "binding": "UPLOADS",
-      "bucket_name": "gitflare-uploads"
+      "bucket_name": "git-zitzhen"
     }
   ]
 }
