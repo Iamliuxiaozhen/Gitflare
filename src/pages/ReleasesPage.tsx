@@ -9,12 +9,16 @@ import { useRepoContext } from "./RepoLayout";
 
 export function ReleasesPage() {
   const { repo } = useRepoContext();
-  const { lang, t } = useApp();
-  const [releases, setReleases] = useState<ReleaseItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { lang, t, ssrData } = useApp();
+  const ssrKey = repo.name.toLowerCase();
+  const initialReleases = ssrData?.releases?.key === ssrKey ? ssrData.releases.data : null;
+
+  const [releases, setReleases] = useState<ReleaseItem[]>(() => initialReleases ?? []);
+  const [loading, setLoading] = useState(!initialReleases);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initialReleases && releases === initialReleases) return;
     let active = true;
     setLoading(true);
     api

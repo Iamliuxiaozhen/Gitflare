@@ -20,11 +20,16 @@ export function RepoLayout() {
   const { repo: repoParam } = useParams();
   const repoName = repoParam || "";
   const location = useLocation();
-  const { site, t } = useApp();
+  const { site, t, ssrData } = useApp();
   const owner = site.owner;
 
-  const [repo, setRepo] = useState<RepoDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const matchingSsrRepo =
+    ssrData?.repo && ssrData.repo.name.toLowerCase() === repoName.toLowerCase() ? ssrData.repo : null;
+
+  const [repo, setRepo] = useState<RepoDetail | null>(matchingSsrRepo);
+  const [error, setError] = useState<string | null>(
+    !matchingSsrRepo && ssrData?.notFound ? "Repository not found" : null
+  );
 
   async function loadRepo() {
     if (!repoName) return;
@@ -39,6 +44,9 @@ export function RepoLayout() {
   }
 
   useEffect(() => {
+    if (matchingSsrRepo && repo?.name.toLowerCase() === repoName.toLowerCase()) {
+      return;
+    }
     setRepo(null);
     void loadRepo();
   }, [repoName]);

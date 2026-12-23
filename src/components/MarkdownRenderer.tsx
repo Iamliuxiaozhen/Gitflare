@@ -49,11 +49,13 @@ export function MarkdownRenderer({
     return `/${encodeURIComponent(repoName)}/blob/${encodeURIComponent(refName)}/${encoded}`;
   }
 
+  const allowRawHtml = content.length <= 35_000;
+
   return (
     <div className="markdown-body">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA]]}
+        rehypePlugins={allowRawHtml ? [rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA]] : [[rehypeSanitize, SANITIZE_SCHEMA]]}
         components={{
           img({ src, alt, ...rest }) {
             const finalSrc = typeof src === "string" ? rewriteUrl(src, true) : undefined;

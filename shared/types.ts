@@ -256,3 +256,25 @@ export interface ReleaseItem {
   zipballUrl: string;
   assets: ReleaseAsset[];
 }
+
+export interface SsrInitialData {
+  auth: AuthMeResponse;
+  site: SiteConfig;
+  theme: "dark" | "light";
+  lang: "zh" | "en";
+  origin: string;
+  profile?: ProfileData;
+  repo?: RepoDetail;
+  tree?: { key: string; data: TreeResponse };
+  blob?: { key: string; data: BlobResponse };
+  commits?: { key: string; data: CommitSummary[] };
+  commitDetail?: { key: string; data: CommitDetail };
+  issues?: { key: string; data: IssueSummary[] };
+  issueDetail?: { key: string; data: IssueDetail };
+  pulls?: { key: string; data: PullSummary[] };
+  pullDetail?: { key: string; data: PullDetail };
+  pullFiles?: { key: string; data: CommitFileChange[] };
+  releases?: { key: string; data: ReleaseItem[] };
+  notFound?: boolean;
+}
+

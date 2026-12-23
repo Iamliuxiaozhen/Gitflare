@@ -171,7 +171,7 @@ export function formatRelativeTime(iso: string, lang: Lang): string {
   const days = Math.floor(hrs / 24);
   if (days < 30) return lang === "zh" ? `${days} 天前` : `${days}d ago`;
   const d = new Date(ts);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
 export function formatBytes(bytes: number): string {

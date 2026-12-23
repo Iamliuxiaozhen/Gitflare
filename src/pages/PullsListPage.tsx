@@ -9,14 +9,18 @@ import { useRepoContext } from "./RepoLayout";
 
 export function PullsListPage() {
   const { repo } = useRepoContext();
-  const { lang, t } = useApp();
+  const { lang, t, ssrData } = useApp();
 
   const [stateFilter, setStateFilter] = useState<"open" | "closed">("open");
-  const [pulls, setPulls] = useState<PullSummary[]>([]);
-  const [loading, setLoading] = useState(true);
+  const ssrKey = `${repo.name.toLowerCase()}:${stateFilter}`;
+  const initialPulls = ssrData?.pulls?.key === ssrKey ? ssrData.pulls.data : null;
+
+  const [pulls, setPulls] = useState<PullSummary[]>(() => initialPulls ?? []);
+  const [loading, setLoading] = useState(!initialPulls);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initialPulls && pulls === initialPulls) return;
     let active = true;
     setLoading(true);
     setError(null);

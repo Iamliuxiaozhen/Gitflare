@@ -10,14 +10,18 @@ import { useRepoContext } from "./RepoLayout";
 export function CommitDetailPage() {
   const { repo } = useRepoContext();
   const { sha } = useParams();
-  const { lang, t } = useApp();
+  const { lang, t, ssrData } = useApp();
 
-  const [detail, setDetail] = useState<CommitDetail | null>(null);
+  const ssrKey = sha ? `${repo.name.toLowerCase()}:${sha}` : "";
+  const initialDetail = ssrData?.commitDetail?.key === ssrKey ? ssrData.commitDetail.data : null;
+
+  const [detail, setDetail] = useState<CommitDetail | null>(initialDetail);
   const [diffMode, setDiffMode] = useState<"unified" | "split">("unified");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!sha) return;
+    if (initialDetail && detail === initialDetail) return;
     let active = true;
     setError(null);
     api

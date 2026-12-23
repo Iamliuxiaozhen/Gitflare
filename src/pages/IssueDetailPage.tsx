@@ -20,9 +20,12 @@ export function IssueDetailPage() {
   const { repo } = useRepoContext();
   const { number } = useParams();
   const issueNum = Number(number);
-  const { user, site, lang, t, toast } = useApp();
+  const { user, site, lang, t, toast, ssrData } = useApp();
 
-  const [issue, setIssue] = useState<IssueDetail | null>(null);
+  const ssrKey = `${repo.name.toLowerCase()}:${issueNum}`;
+  const initialIssue = ssrData?.issueDetail?.key === ssrKey ? ssrData.issueDetail.data : null;
+
+  const [issue, setIssue] = useState<IssueDetail | null>(initialIssue);
   const [replyBody, setReplyBody] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +42,7 @@ export function IssueDetailPage() {
   }, [repo.name, issueNum]);
 
   useEffect(() => {
+    if (initialIssue && issue === initialIssue) return;
     void load();
   }, [load]);
 

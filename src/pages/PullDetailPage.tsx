@@ -27,10 +27,14 @@ export function PullDetailPage({
   const { number } = useParams();
   const prNum = Number(number);
   const navigate = useNavigate();
-  const { user, lang, t, toast } = useApp();
+  const { user, lang, t, toast, ssrData } = useApp();
 
-  const [pr, setPr] = useState<PullDetail | null>(null);
-  const [files, setFiles] = useState<CommitFileChange[] | null>(null);
+  const ssrKey = `${repo.name.toLowerCase()}:${prNum}`;
+  const initialPull = ssrData?.pullDetail?.key === ssrKey ? ssrData.pullDetail.data : null;
+  const initialFiles = ssrData?.pullFiles?.key === ssrKey ? ssrData.pullFiles.data : null;
+
+  const [pr, setPr] = useState<PullDetail | null>(initialPull);
+  const [files, setFiles] = useState<CommitFileChange[] | null>(initialFiles);
   const [diffMode, setDiffMode] = useState<"unified" | "split">("unified");
   const [commentBody, setCommentBody] = useState("");
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -51,6 +55,7 @@ export function PullDetailPage({
   }, [repo.name, prNum]);
 
   useEffect(() => {
+    if (initialPull && pr === initialPull) return;
     void loadPull();
   }, [loadPull]);
 

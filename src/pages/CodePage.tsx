@@ -16,7 +16,6 @@ import { ClonePopover } from "../components/ClonePopover";
 import { MarkdownRenderer } from "../components/MarkdownRenderer";
 import { useApp } from "../context/AppContext";
 import { api } from "../lib/api";
-import { highlightCodeLines } from "../lib/highlight";
 import { formatBytes, formatRelativeTime } from "../lib/i18n";
 import { useRepoContext } from "./RepoLayout";
 
@@ -33,13 +32,17 @@ export function CodePage({ mode }: { mode: "root" | "tree" | "blob" }) {
   const params = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { theme, lang, origin: appOrigin, t, toast } = useApp();
+  const { theme, lang, t, toast, origin, ssrData } = useApp();
 
   const ref = params.ref || repo.defaultBranch || "main";
-  const path = params["*"] || "";
+  const path = (params["*"] || "").replace(/^\/+|\/+$/g, "");
+  const routeKey = `${repo.name.toLowerCase()}:${ref}:${path}`;
 
-  const [treeData, setTreeData] = useState<TreeResponse | null>(null);
-  const [blobData, setBlobData] = useState<BlobResponse | null>(null);
+  const initialTree = mode !== "blob" && ssrData?.tree?.key === routeKey ? ssrData.tree.data : null;
+  const initialBlob = mode === "blob" && ssrData?.blob?.key === routeKey ? ssrData.blob.data : null;
+
+  const [treeData, setTreeData] = useState<TreeResponse | null>(initialTree);
+  const [blobData, setBlobData] = useState<BlobResponse | null>(initialBlob);
   const [highlightedLines, setHighlightedLines] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -47,6 +50,9 @@ export function CodePage({ mode }: { mode: "root" | "tree" | "blob" }) {
   const selectedRange = parseLineHash(location.hash);
 
   useEffect(() => {
+    if (mode !== "blob" && initialTree && treeData === initialTree) return;
+    if (mode === "blob" && initialBlob && blobData === initialBlob) return;
+
     let active = true;
     setError(null);
     setTreeData(null);
@@ -79,14 +85,19 @@ export function CodePage({ mode }: { mode: "root" | "tree" | "blob" }) {
   }, [repo.name, ref, path, mode]);
 
   useEffect(() => {
+    if (import.meta.env.SSR) return;
     let active = true;
-    if (!blobData?.content) {
+    const text = blobData?.content;
+    const filePath = blobData?.path;
+    if (!text || !filePath) {
       setHighlightedLines(null);
       return;
     }
-    void highlightCodeLines(blobData.content, blobData.path, theme).then((lines) => {
-      if (active) setHighlightedLines(lines);
-    });
+    void import("../lib/highlight")
+      .then(({ highlightCodeLines }) => highlightCodeLines(text, filePath, theme))
+      .then((lines) => {
+        if (active) setHighlightedLines(lines);
+      });
     return () => {
       active = false;
     };
@@ -124,7 +135,6 @@ export function CodePage({ mode }: { mode: "root" | "tree" | "blob" }) {
     setTimeout(() => setCopied(false), 1800);
   }
 
-  const origin = appOrigin || (typeof window !== "undefined" ? window.location.origin : "");
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_296px] gap-6 items-start">

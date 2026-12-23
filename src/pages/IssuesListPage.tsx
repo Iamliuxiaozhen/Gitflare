@@ -9,15 +9,19 @@ import { useRepoContext } from "./RepoLayout";
 
 export function IssuesListPage() {
   const { repo } = useRepoContext();
-  const { user, lang, t, toast } = useApp();
+  const { user, lang, t, toast, ssrData } = useApp();
 
   const [stateFilter, setStateFilter] = useState<"open" | "closed">("open");
+  const ssrKey = `${repo.name.toLowerCase()}:${stateFilter}`;
+  const initialIssues = ssrData?.issues?.key === ssrKey ? ssrData.issues.data : null;
+
   const [search, setSearch] = useState("");
-  const [issues, setIssues] = useState<IssueSummary[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [issues, setIssues] = useState<IssueSummary[]>(() => initialIssues ?? []);
+  const [loading, setLoading] = useState(!initialIssues);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initialIssues && issues === initialIssues) return;
     let active = true;
     setLoading(true);
     setError(null);

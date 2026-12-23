@@ -10,13 +10,14 @@ import { api } from "../lib/api";
 import { formatRelativeTime } from "../lib/i18n";
 
 export function ProfilePage() {
-  const { lang, t } = useApp();
-  const [data, setData] = useState<ProfileData | null>(null);
+  const { lang, t, ssrData } = useApp();
+  const [data, setData] = useState<ProfileData | null>(() => ssrData?.profile ?? null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [selectedLang, setSelectedLang] = useState("all");
 
   useEffect(() => {
+    if (ssrData?.profile && data) return;
     let active = true;
     api
       .getProfile()

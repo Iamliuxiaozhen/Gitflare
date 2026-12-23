@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import type { SessionUser, SiteConfig } from "../../shared/types";
+import type { SessionUser, SiteConfig, SsrInitialData } from "../../shared/types";
 import { api } from "../lib/api";
 import { type I18nKey, type Lang, translate } from "../lib/i18n";
 
@@ -25,7 +25,6 @@ interface ToastItem {
 interface AppContextValue {
   user: SessionUser | null;
   site: SiteConfig;
-  origin: string;
   authLoading: boolean;
   refreshAuth: () => Promise<void>;
   signIn: (returnTo?: string) => void;
@@ -36,11 +35,22 @@ interface AppContextValue {
   toggleLang: () => void;
   t: (key: I18nKey) => string;
   toast: (message: string) => void;
+  origin: string;
+  ssrData: SsrInitialData | null;
+  clearSsrData: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-function getInitialTheme(): ThemeMode {
+function writePreferenceCookie(name: string, value: string) {
+  if (typeof document === "undefined") return;
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+}
+
+function getInitialTheme(initial?: SsrInitialData | null): ThemeMode {
+  if (initial?.theme) return initial.theme;
+  if (typeof window === "undefined") return "dark";
   try {
     const saved = localStorage.getItem("forge_theme");
     if (saved === "dark" || saved === "light") return saved;
@@ -50,7 +60,9 @@ function getInitialTheme(): ThemeMode {
   return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
 }
 
-function getInitialLang(): Lang {
+function getInitialLang(initial?: SsrInitialData | null): Lang {
+  if (initial?.lang) return initial.lang;
+  if (typeof window === "undefined") return "zh";
   try {
     const saved = localStorage.getItem("forge_lang");
     if (saved === "zh" || saved === "en") return saved;
@@ -60,14 +72,24 @@ function getInitialLang(): Lang {
   return "zh";
 }
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<SessionUser | null>(null);
-  const [site, setSite] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
-  const [lang, setLang] = useState<Lang>(getInitialLang);
+export function AppProvider({
+  initialData = null,
+  children,
+}: {
+  initialData?: SsrInitialData | null;
+  children: React.ReactNode;
+}) {
+  const [ssrData, setSsrData] = useState<SsrInitialData | null>(initialData);
+  const [user, setUser] = useState<SessionUser | null>(initialData?.auth.user ?? null);
+  const [site, setSite] = useState<SiteConfig>(initialData?.site ?? initialData?.auth.site ?? DEFAULT_SITE_CONFIG);
+  const [authLoading, setAuthLoading] = useState(!initialData);
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme(initialData));
+  const [lang, setLang] = useState<Lang>(() => getInitialLang(initialData));
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+
+  const origin =
+    initialData?.origin ||
+    (typeof window !== "undefined" ? window.location.origin : "");
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -76,6 +98,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
+    writePreferenceCookie("forge_theme", theme);
   }, [theme]);
 
   useEffect(() => {
@@ -85,6 +108,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
+    writePreferenceCookie("forge_lang", lang);
   }, [lang]);
 
   const toast = useCallback((message: string) => {
@@ -108,8 +132,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (initialData) return;
     void refreshAuth();
-  }, [refreshAuth]);
+  }, [initialData, refreshAuth]);
 
   const signIn = useCallback(
     (returnTo?: string) => {
@@ -141,11 +166,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setLang((prev) => (prev === "zh" ? "en" : "zh"));
   }, []);
 
+  const clearSsrData = useCallback(() => {
+    setSsrData(null);
+  }, []);
+
   const t = useCallback((key: I18nKey) => translate(lang, key), [lang]);
 
   return (
     <AppContext.Provider
-      value={{ user, site, origin, authLoading, refreshAuth, signIn, signOut, theme, toggleTheme, lang, toggleLang, t, toast }}
+      value={{
+        user,
+        site,
+        authLoading,
+        refreshAuth,
+        signIn,
+        signOut,
+        theme,
+        toggleTheme,
+        lang,
+        toggleLang,
+        t,
+        toast,
+        origin,
+        ssrData,
+        clearSsrData,
+      }}
     >
       {children}
       <div

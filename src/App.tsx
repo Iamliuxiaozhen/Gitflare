@@ -1,4 +1,6 @@
+import { useEffect, useRef } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router";
+import type { SsrInitialData } from "../shared/types";
 import { AppProvider, useApp } from "./context/AppContext";
 import { CodePage } from "./pages/CodePage";
 import { CommitDetailPage } from "./pages/CommitDetailPage";
@@ -36,34 +38,55 @@ function RepoOrOwnerProfile() {
   return <RepoLayout />;
 }
 
-export function App() {
+export function AppRoutes() {
   return (
-    <AppProvider>
+    <Routes>
+      <Route path="/" element={<ProfilePage />} />
+
+      <Route path="/:repo" element={<RepoOrOwnerProfile />}>
+        <Route index element={<CodePage mode="root" />} />
+        <Route path="tree/:ref" element={<CodePage mode="tree" />} />
+        <Route path="tree/:ref/*" element={<CodePage mode="tree" />} />
+        <Route path="blob/:ref/*" element={<CodePage mode="blob" />} />
+        <Route path="commits" element={<CommitsPage />} />
+        <Route path="commits/:ref" element={<CommitsPage />} />
+        <Route path="commit/:sha" element={<CommitDetailPage />} />
+        <Route path="issues" element={<IssuesListPage />} />
+        <Route path="issues/new" element={<NewIssuePage />} />
+        <Route path="issues/:number" element={<IssueDetailPage />} />
+        <Route path="pulls" element={<PullsListPage />} />
+        <Route path="pull/:number" element={<PullDetailPage initialTab="conversation" />} />
+        <Route path="pull/:number/commits" element={<PullDetailPage initialTab="commits" />} />
+        <Route path="pull/:number/files" element={<PullDetailPage initialTab="files" />} />
+        <Route path="releases" element={<ReleasesPage />} />
+        <Route path="*" element={<RepoCatchAll />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+function SsrNavigationWatcher() {
+  const location = useLocation();
+  const { clearSsrData } = useApp();
+  const initialPathRef = useRef(location.pathname);
+
+  useEffect(() => {
+    if (location.pathname !== initialPathRef.current) {
+      clearSsrData();
+    }
+  }, [location.pathname, clearSsrData]);
+
+  return null;
+}
+
+export function App({ initialData = null }: { initialData?: SsrInitialData | null }) {
+  return (
+    <AppProvider initialData={initialData}>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<ProfilePage />} />
-
-          <Route path="/:repo" element={<RepoOrOwnerProfile />}>
-            <Route index element={<CodePage mode="root" />} />
-            <Route path="tree/:ref" element={<CodePage mode="tree" />} />
-            <Route path="tree/:ref/*" element={<CodePage mode="tree" />} />
-            <Route path="blob/:ref/*" element={<CodePage mode="blob" />} />
-            <Route path="commits" element={<CommitsPage />} />
-            <Route path="commits/:ref" element={<CommitsPage />} />
-            <Route path="commit/:sha" element={<CommitDetailPage />} />
-            <Route path="issues" element={<IssuesListPage />} />
-            <Route path="issues/new" element={<NewIssuePage />} />
-            <Route path="issues/:number" element={<IssueDetailPage />} />
-            <Route path="pulls" element={<PullsListPage />} />
-            <Route path="pull/:number" element={<PullDetailPage initialTab="conversation" />} />
-            <Route path="pull/:number/commits" element={<PullDetailPage initialTab="commits" />} />
-            <Route path="pull/:number/files" element={<PullDetailPage initialTab="files" />} />
-            <Route path="releases" element={<ReleasesPage />} />
-            <Route path="*" element={<RepoCatchAll />} />
-          </Route>
-
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <SsrNavigationWatcher />
+        <AppRoutes />
       </BrowserRouter>
     </AppProvider>
   );

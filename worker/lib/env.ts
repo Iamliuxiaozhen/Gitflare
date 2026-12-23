@@ -1,6 +1,7 @@
 import type { SessionData } from "./session";
 
 export interface Env {
+  ASSETS?: Fetcher;
   UPLOADS?: R2Bucket;
   GITHUB_OWNER?: string;
   SITE_NAME?: string;

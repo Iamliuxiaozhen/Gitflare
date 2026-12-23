@@ -10,14 +10,18 @@ export function CommitsPage() {
   const { repo } = useRepoContext();
   const { ref: refParam } = useParams();
   const ref = refParam || repo.defaultBranch || "main";
-  const { lang, t } = useApp();
+  const { lang, t, ssrData } = useApp();
 
   const [page, setPage] = useState(1);
-  const [commits, setCommits] = useState<CommitSummary[]>([]);
-  const [loading, setLoading] = useState(true);
+  const ssrKey = `${repo.name.toLowerCase()}:${ref}:${page}`;
+  const initialCommits = ssrData?.commits?.key === ssrKey ? ssrData.commits.data : null;
+
+  const [commits, setCommits] = useState<CommitSummary[]>(() => initialCommits ?? []);
+  const [loading, setLoading] = useState(!initialCommits);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initialCommits && commits === initialCommits) return;
     let active = true;
     setLoading(true);
     setError(null);

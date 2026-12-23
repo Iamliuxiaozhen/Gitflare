@@ -8,6 +8,7 @@ import issuesRoutes from "./routes/issues";
 import profileRoutes from "./routes/profile";
 import pullsRoutes from "./routes/pulls";
 import reposRoutes from "./routes/repos";
+import { handleSsrRequest } from "./routes/ssr";
 import uploadsRoutes from "./routes/uploads";
 
 const app = new Hono<AppEnv>();
@@ -47,6 +48,28 @@ app.route("/api/profile", profileRoutes);
 app.route("/api/repos", reposRoutes);
 app.route("/api/repos", issuesRoutes);
 app.route("/api/repos", pullsRoutes);
+
+// SSR handler for all GET HTML page routes (static /_static/* is served directly by Cloudflare Assets)
+app.get("*", async (c) => {
+  if (c.req.path.startsWith("/api/")) {
+    return c.json({ error: "API route not found" }, 404);
+  }
+  const cookieHeader = c.req.header("cookie");
+  const internalFetch = (apiPath: string) => {
+    const internalUrl = new URL(apiPath, c.req.url);
+    const headers = new Headers();
+    if (cookieHeader) headers.set("cookie", cookieHeader);
+    const req = new Request(internalUrl.toString(), { method: "GET", headers });
+    let execCtx: Parameters<typeof app.fetch>[2];
+    try {
+      execCtx = c.executionCtx;
+    } catch {
+      execCtx = undefined;
+    }
+    return Promise.resolve(app.fetch(req, c.env, execCtx));
+  };
+  return handleSsrRequest(c, internalFetch);
+});
 
 app.onError((err, c) => {
   if (err instanceof ApiError) {

@@ -53,8 +53,8 @@ export async function decryptJson<T>(token: string, secret: string): Promise<T |
   try {
     const combined = fromBase64Url(token);
     if (combined.length < 13) return null;
-    const iv = combined.subarray(0, 12);
-    const ciphertext = combined.subarray(12);
+    const iv = combined.slice(0, 12);
+    const ciphertext = combined.slice(12);
     const key = await deriveAesKey(secret);
     const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
     return JSON.parse(new TextDecoder().decode(plaintext)) as T;
