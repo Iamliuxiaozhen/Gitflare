@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gitflare",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-04-01",
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/*/info/refs",
+      "/*/git-upload-pack",
+      "/*/git-receive-pack",
+      "/*/*/info/refs",
+      "/*/*/git-upload-pack",
+      "/*/*/git-receive-pack"
+    ]
+  },
+  "vars": {
+    // Required: GitHub username or organization name (e.g. "octocat")
+    "GITHUB_OWNER": "",
+    // Optional: Custom site brand name displayed in header, footer, and page titles
+    "SITE_NAME": "Gitflare",
+    // Optional: Public origin for CSRF & canonical URLs (defaults to request origin)
+    "APP_ORIGIN": "",
+    // Optional: Public custom domain bound to the R2 UPLOADS bucket (e.g. "https://assets.example.com")
+    "R2_PUBLIC_ORIGIN": ""
+  },
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "gitflare-uploads"
+    }
+  ]
+}

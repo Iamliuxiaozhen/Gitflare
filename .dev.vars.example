@@ -1,0 +1,30 @@
+# Copy this file to .dev.vars for local development with `pnpm dev` / `wrangler dev`,
+# or run `pnpm setup` to generate it interactively.
+# NEVER commit .dev.vars to git!
+
+# [Required] GitHub username or organization whose public repositories Gitflare serves
+GITHUB_OWNER=octocat
+
+# [Optional] Custom site display name shown in header, footer, and page titles (defaults to "Gitflare")
+SITE_NAME=Gitflare
+
+# [Optional] Public origin for CSRF & canonical URLs (local dev default shown below)
+APP_ORIGIN=http://localhost:5173
+
+# [Recommended] Fine-grained PAT scoped strictly to Public Repositories (read-only)
+# Raises anonymous visitor rate limit from 60 req/hr to 5,000 req/hr
+GITHUB_PUBLIC_READ_TOKEN=
+
+# [Optional · Collaboration] GitHub App OAuth credentials
+# Required for Sign In, Starring, Issues, Comments, and Synced PR Pending Review
+# Permissions -> Account: Starring (R/W); Repository: Contents (R), Metadata (R), Issues (R/W), Pull requests (R/W)
+GITHUB_APP_CLIENT_ID=
+GITHUB_APP_CLIENT_SECRET=
+
+# [Optional · Collaboration] 32-byte hex secret for AES-256-GCM stateless session cookies
+# Generate via: openssl rand -hex 32 (or `pnpm setup`)
+SESSION_SECRET=
+
+# [Optional · Image Uploads] Public custom domain connected to your Cloudflare R2 UPLOADS bucket
+# Example: https://assets.git.example.com
+R2_PUBLIC_ORIGIN=
