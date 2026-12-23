@@ -13,6 +13,7 @@ import { PullDetailPage } from "./pages/PullDetailPage";
 import { PullsListPage } from "./pages/PullsListPage";
 import { ReleasesPage } from "./pages/ReleasesPage";
 import { RepoLayout } from "./pages/RepoLayout";
+import { SetupGuidePage } from "./pages/SetupGuidePage";
 
 function RepoCatchAll() {
   const { repo, "*": rest } = useParams();
@@ -23,10 +24,21 @@ function RepoCatchAll() {
   return <Navigate to={repo ? `/${encodeURIComponent(repo)}` : "/"} replace />;
 }
 
+function HomeRoute() {
+  const { site, authLoading } = useApp();
+  if (!authLoading && !site.configured) {
+    return <SetupGuidePage />;
+  }
+  return <ProfilePage />;
+}
+
 function RepoOrOwnerProfile() {
   const { repo } = useParams();
   const location = useLocation();
-  const { site } = useApp();
+  const { site, authLoading } = useApp();
+  if (!authLoading && !site.configured) {
+    return <SetupGuidePage />;
+  }
   const segments = location.pathname.split("/").filter(Boolean);
   if (
     site.owner &&
@@ -41,7 +53,8 @@ function RepoOrOwnerProfile() {
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<ProfilePage />} />
+      <Route path="/" element={<HomeRoute />} />
+      <Route path="/_setup" element={<SetupGuidePage />} />
 
       <Route path="/:repo" element={<RepoOrOwnerProfile />}>
         <Route index element={<CodePage mode="root" />} />

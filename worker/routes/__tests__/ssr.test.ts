@@ -158,4 +158,48 @@ describe("SSR renderer, SEO tags, and routing guards", () => {
     expect(body).toContain("Allow: /");
     expect(body).toContain("Disallow: /api/");
   });
+
+  it("renders the first-run setup guide with no-store when GITHUB_OWNER is not configured", async () => {
+    const res = await app.request(
+      "https://gitflare.example/",
+      {
+        method: "GET",
+        headers: { Cookie: "forge_lang=en" },
+      },
+      { ...MOCK_ENV, GITHUB_OWNER: "" }
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const html = await res.text();
+    expect(html).toContain("<title>Setup Guide — Gitflare</title>");
+    expect(html).toContain("Welcome to Gitflare");
+    expect(html).toContain("https://gitflare.example/api/auth/callback");
+  });
+
+  it("exposes live site configuration capabilities on /api/auth/me without leaking secrets", async () => {
+    const res = await app.request(
+      "https://gitflare.example/api/auth/me",
+      { method: "GET" },
+      {
+        ...MOCK_ENV,
+        SITE_NAME: "MyForge",
+        GITHUB_PUBLIC_READ_TOKEN: "ghp_secret_value",
+      }
+    );
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).not.toContain("ghp_secret_value");
+    const json = JSON.parse(text);
+    expect(json.site).toEqual({
+      owner: "octocat",
+      siteName: "MyForge",
+      r2PublicOrigin: "https://assets.gitflare.example",
+      configured: true,
+      features: {
+        oauth: false,
+        uploads: true,
+        publicReadToken: true,
+      },
+    });
+  });
 });
